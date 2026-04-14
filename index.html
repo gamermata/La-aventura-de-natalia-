@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Natalia Mariam</title>
+    <style>
+        body { background-color: #000; color: #fff; font-family: 'Courier New', monospace; text-align: center; margin: 0; padding: 20px; overflow-x: hidden; }
+        h1 { color: #ff69b4; text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff1493; font-size: 1.8rem; text-transform: uppercase; }
+        .sub { color: #00ffff; text-shadow: 0 0 5px #00ffff; font-size: 0.9rem; margin-bottom: 20px; }
+
+        .btn-start { margin: 40px auto; padding: 20px 50px; background: transparent; border: 4px solid #00ffff; color: #00ffff; font-size: 1.8rem; font-weight: bold; cursor: pointer; border-radius: 15px; box-shadow: 0 0 15px #00ffff; }
+
+        .progress-container { width: 90%; max-width: 300px; height: 22px; background: #222; margin: 10px auto 25px auto; border-radius: 12px; border: 2px solid #00ffff; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #ff69b4, #ff1493); transition: 0.5s; }
+
+        .game-container { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .day-btn { width: 92%; padding: 14px; background: #111; border: 3px solid #00ffff; color: #ff69b4; border-radius: 12px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 0 8px #00ffff; transition: 0.3s; }
+        .day-btn.active { border-color: #ff69b4; box-shadow: 0 0 18px #ff69b4; background: #222; color: #fff; }
+
+        #mensaje { margin: 20px auto; padding: 15px; border: 2px dashed #ff69b4; border-radius: 10px; display: none; font-style: italic; background: rgba(255,105,180,0.1); }
+        
+        .btn-accion { margin-top: 15px; padding: 15px 25px; background: #222; border: 3px solid #ff1493; color: #fff; border-radius: 15px; cursor: pointer; font-weight: bold; box-shadow: 0 0 10px #ff1493; text-transform: uppercase; }
+        .btn-beso { border-color: #00ffff; box-shadow: 0 0 10px #00ffff; margin-bottom: 20px; }
+        
+        #mensaje-cofre, #contador-besos { margin-top: 10px; color: #00ffff; font-size: 1rem; min-height: 30px; }
+        .btn-reset { margin-top: 30px; padding: 8px 15px; background: #333; border: 1px solid #fff; color: #fff; cursor: pointer; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-inicio">
+        <h1>NATALIA MARIAM</h1>
+        <p class="sub">PRESS START TO PLAY</p>
+        <button class="btn-start" onclick="iniciar()">START</button>
+    </div>
+
+    <div id="pantalla-juego" style="display:none;">
+        <h1>MISIÓN DIARIA</h1>
+        
+        <button class="btn-accion btn-beso" onclick="enviarBeso()">💋 ENVIÁME UN BESO</button>
+        <div id="contador-besos">Aún no has enviado besos.</div>
+
+        <div class="progress-container"><div id="progress-bar"></div></div>
+        
+        <div class="game-container">
+            <button class="day-btn" onclick="ver(this, 'lunes', 14)">LUNES <span>🍄</span></button>
+            <button class="day-btn" onclick="ver(this, 'martes', 28)">MARTES <span>🐢</span></button>
+            <button class="day-btn" onclick="ver(this, 'miercoles', 42)">MIÉRCOLES <span>⭐</span></button>
+            <button class="day-btn" onclick="ver(this, 'jueves', 56)">JUEVES <span>🔥</span></button>
+            <button class="day-btn" onclick="ver(this, 'viernes', 70)">VIERNES <span>👑</span></button>
+            <button class="day-btn" onclick="ver(this, 'sabado', 84)">SÁBADO <span>🕹️</span></button>
+            <button class="day-btn" onclick="ver(this, 'domingo', 100)">DOMINGO <span>🌈</span></button>
+        </div>
+
+        <div id="mensaje"></div>
+
+        <button class="btn-accion" onclick="abrirCofre()">🎁 COFRE SORPRESA</button>
+        <div id="mensaje-cofre">¡Abre el cofre para un Power-Up!</div>
+        
+        <button id="reset" class="btn-reset" onclick="location.reload()">↺ REINICIAR</button>
+    </div>
+
+    <script>
+        let cuentaBesos = 0;
+
+        function iniciar() {
+            document.getElementById('pantalla-inicio').style.display = 'none';
+            document.getElementById('pantalla-juego').style.display = 'block';
+        }
+
+        function ver(btn, dia, p) {
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('progress-bar').style.width = p + "%";
+            
+            const textos = {
+                lunes: "Lunes: ¡Hoy iniciamos con todo! Eres mi player favorita. 🍄",
+                martes: "Martes: ¡Sigue adelante, guerrera! Tu energía ilumina todo mi mundo. 🐢",
+                miercoles: "Miércoles: Checkpoint alcanzado. ¡Lo estás haciendo increíble mi hermosa mujer te quiero! ⭐",
+                jueves: "Jueves: Casi llegamos al Boss final de la semana. Confío en ti mi amorcito. 🔥",
+                viernes: "Viernes: ¡Mission Complete! Has superado la semana con éxito. que orgulloso estoy de ti 👑",
+                sabado: "Sábado: ¡Día de Bonus! Tiempo para disfrutar y ser muy feliz cachentoncita. 🕹️",
+                domingo: "Domingo: Recarga energías, Natalia Mariam. ¡TE QUIERO al 100% PRECIOSA! 🌈"
+            };
+            
+            const m = document.getElementById('mensaje');
+            m.innerText = textos[dia];
+            m.style.display = "block";
+            document.getElementById('reset').style.display = "inline-block";
+        }
+
+        function abrirCofre() {
+            const frases = ["¡Cachetoncita, eres muy especial para mí! 😊", "¡Mi amor, hoy tienes un brillo increíble! ✨", "¡Beba, la luna me dijo que le robaste su brillo! 🌙", "¡Eres hermosa, mi reina! 👑", "¡Qué coqueta me saliste hoy, mi guerrera! 🔥", "¡Eres invencible! Te ganas un abrazo extra. 🤗"];
+            document.getElementById('mensaje-cofre').innerText = frases[Math.floor(Math.random() * frases.length)];
+        }
+
+        function enviarBeso() {
+            cuentaBesos++;
+            document.getElementById('contador-besos').innerText = "Has enviado " + cuentaBesos + " besos a GAMER MATA, ¡ÉL ME DIJO QUE TE QUIERE MUCHO! 💋";
+        }
+    </script>
+</body>
+</html>
+
